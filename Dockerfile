@@ -28,7 +28,7 @@ USER ticketuser:ticketgroup
 COPY --from=builder /app/target/*.jar app.jar
 
 # Expose port (adjust if your app uses a different one)
-EXPOSE 8090
+EXPOSE 8080
 
 # Command to run the application
 ENTRYPOINT ["java", "-jar", "app.jar"]
