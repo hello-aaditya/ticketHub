@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Dashboard | TicketHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link th:href="@{/css/style.css}" rel="stylesheet" />
+    <style>
+        /* Force Delete modal — app theme */
+        #forceDeleteModal .modal-content {
+            background-color: #1a1a1a;
+            border: 1px solid #ff6a00;
+            color: #f0f0f0;
+        }
+
+        #forceDeleteModal .modal-header {
+            background-color: rgba(255, 106, 0, 0.10);
+            border-bottom: 1px solid rgba(255, 106, 0, 0.40);
+        }
+
+        #forceDeleteModal .modal-footer {
+            background-color: #141414;
+            border-top: 1px solid #2a2a2a;
+        }
+
+        #forceDeleteModal .warning-box {
+            background-color: rgba(255, 106, 0, 0.10);
+            border: 1px solid rgba(255, 106, 0, 0.35);
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            color: #f0f0f0;
+            font-size: 0.9rem;
+        }
+
+        #forceDeleteModal .info-box {
+            background-color: rgba(40, 167, 69, 0.10);
+            border: 1px solid rgba(40, 167, 69, 0.35);
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            color: #f0f0f0;
+            font-size: 0.9rem;
+        }
+
+        #fdConfirmInput {
+            background-color: #252525;
+            border: 1px solid #2a2a2a;
+            color: #f0f0f0;
+        }
+
+        #fdConfirmInput:focus {
+            background-color: #252525;
+            border-color: #ff6a00;
+            color: #f0f0f0;
+            box-shadow: 0 0 0 0.15rem rgba(255, 106, 0, 0.25);
+        }
+
+        #fdConfirmInput.is-invalid {
+            border-color: #dc3545 !important;
+        }
+
+        .action-btns form {
+            display: inline;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}"><i class="bi bi-ticket-perforated-fill me-1"></i> TicketHub</a>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/events}">Events</a></li>
+                    <li class="nav-item"><a class="nav-link active" th:href="@{/admin/dashboard}">
+                            <i class="bi bi-speedometer2 me-1"></i>Admin</a></li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-accent btn-sm">Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash messages -->
+    <div class="container mt-3" th:if="${successMessage}">
+        <div class="alert alert-accent alert-dismissible fade show">
+            <i class="bi bi-check-circle me-1"></i>
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+    <div class="container mt-3" th:if="${errorMessage}">
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            <span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        <h2 class="mb-4"><i class="bi bi-speedometer2 text-accent me-2"></i>Admin Dashboard</h2>
+
+        <!-- Quick action buttons -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <a th:href="@{/admin/events/new}" class="btn btn-accent w-100 py-3">
+                    <i class="bi bi-plus-circle me-1"></i> Create Event
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a th:href="@{/admin/shows/new}" class="btn btn-outline-accent w-100 py-3">
+                    <i class="bi bi-plus-circle me-1"></i> Create Show
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a th:href="@{/admin/bookings}" class="btn btn-outline-accent w-100 py-3">
+                    <i class="bi bi-journal-bookmark me-1"></i> Manage Bookings
+                </a>
+            </div>
+        </div>
+
+        <!-- ── Events Table ──────────────────────────────────── -->
+        <h4 class="mb-3">All Events</h4>
+        <div th:if="${#lists.isEmpty(events)}" class="text-muted py-3">No events yet.</div>
+
+        <div th:unless="${#lists.isEmpty(events)}" class="table-responsive">
+            <table class="table table-dark align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Venue</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Bookings</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="event : ${events}">
+                        <td th:text="${event.id}">1</td>
+                        <td th:text="${event.name}">Event</td>
+                        <td><span class="event-category" th:text="${event.category}">Music</span></td>
+                        <td th:text="${event.venue}">Venue</td>
+                        <td th:text="${#temporals.format(event.eventDate, 'dd MMM yyyy')}">Date</td>
+                        <td>
+                            <span th:if="${event.active}" class="badge bg-success">Active</span>
+                            <span th:unless="${event.active}" class="badge bg-secondary">Inactive</span>
+                        </td>
+                        <td>
+                            <span th:with="cnt=${confirmedPerEvent[event.id]}" th:if="${cnt > 0}" class="fw-semibold"
+                                style="color:#ff6a00;" th:text="${cnt + ' confirmed'}"></span>
+                            <span th:with="cnt=${confirmedPerEvent[event.id]}" th:unless="${cnt > 0}"
+                                class="text-muted">—</span>
+                        </td>
+                        <td class="action-btns">
+                            <!-- View shows -->
+                            <a th:href="@{'/events/' + ${event.id} + '/shows'}"
+                                class="btn btn-sm btn-outline-accent me-1" title="View shows">
+                                <i class="bi bi-eye"></i>
+                            </a>
+
+                            <!-- Deactivate / Activate -->
+                            <form th:if="${event.active}" th:action="@{'/admin/events/' + ${event.id} + '/deactivate'}"
+                                method="post" class="me-1">
+                                <button type="submit" class="btn btn-sm btn-outline-warning"
+                                    title="Deactivate (hide from users)">
+                                    <i class="bi bi-eye-slash"></i>
+                                </button>
+                            </form>
+                            <form th:unless="${event.active}"
+                                th:action="@{'/admin/events/' + ${event.id} + '/activate'}" method="post" class="me-1">
+                                <button type="submit" class="btn btn-sm btn-outline-success" title="Re-activate">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </form>
+
+                            <!-- Normal delete (safe — blocked if confirmed bookings exist) -->
+                            <form th:action="@{/admin/events/__${event.id}__/delete}" method="post" class="me-1"
+                                th:id="'del-ev-form-' + ${event.id}">
+                                <button type="button" class="btn btn-sm btn-outline-danger normal-del-btn"
+                                    title="Delete (safe — blocked if confirmed bookings exist)"
+                                    th:data-formid="'del-ev-form-' + ${event.id}" th:data-name="${event.name}"
+                                    th:data-count="${confirmedPerEvent[event.id]}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+
+                            <!-- Force delete (emergency — always available) -->
+                            <button type="button" class="btn btn-sm btn-outline-warning force-del-btn"
+                                title="Force Delete — cancel ALL bookings, refund & delete"
+                                th:attr="data-action=@{/admin/events/__${event.id}__/force-delete}"
+                                th:data-count="${confirmedPerEvent[event.id]}" th:data-name="${event.name}"
+                                data-type="event">
+                                <i class="bi bi-exclamation-triangle"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ── Shows Table ────────────────────────────────── -->
+    <div class="container pb-4">
+        <h4 class="mb-3"><i class="bi bi-collection-play text-accent me-2"></i>All Shows</h4>
+        <div th:if="${#lists.isEmpty(allShows)}" class="text-muted small">No shows created yet.</div>
+        <div th:unless="${#lists.isEmpty(allShows)}" class="table-responsive">
+            <table class="table table-dark align-middle">
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Screen</th>
+                        <th>Show Time</th>
+                        <th>Total Seats</th>
+                        <th>Available</th>
+                        <th>Bookings</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="show : ${allShows}">
+                        <td th:text="${show.event.name}">Event</td>
+                        <td th:text="${show.screenName}">Screen</td>
+                        <td th:text="${#temporals.format(show.showTime, 'dd MMM yyyy, hh:mm a')}">Time</td>
+                        <td th:text="${show.totalSeats}">0</td>
+                        <td>
+                            <span th:text="${show.availableSeats}"
+                                th:classappend="${show.availableSeats == 0} ? 'text-danger' : 'text-success'"
+                                class="fw-semibold">0</span>
+                        </td>
+                        <td>
+                            <span th:with="cnt=${confirmedPerShow[show.id]}" th:if="${cnt > 0}" class="fw-semibold"
+                                style="color:#ff6a00;" th:text="${cnt + ' confirmed'}"></span>
+                            <span th:with="cnt=${confirmedPerShow[show.id]}" th:unless="${cnt > 0}"
+                                class="text-muted">—</span>
+                        </td>
+                        <td class="action-btns">
+                            <a th:href="@{'/admin/shows/' + ${show.id} + '/seats'}"
+                                class="btn btn-sm btn-outline-accent me-1" title="Manage Seats">
+                                <i class="bi bi-grid-3x3 me-1"></i>Seats
+                            </a>
+
+                            <!-- Normal delete -->
+                            <form th:action="@{/admin/shows/__${show.id}__/delete}" method="post" class="me-1"
+                                th:id="'del-sh-form-' + ${show.id}">
+                                <button type="button" class="btn btn-sm btn-outline-danger normal-del-btn"
+                                    title="Delete (safe — blocked if confirmed bookings exist)"
+                                    th:data-formid="'del-sh-form-' + ${show.id}" th:data-name="${show.screenName}"
+                                    th:data-count="${confirmedPerShow[show.id]}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+
+                            <!-- Force delete -->
+                            <button type="button" class="btn btn-sm btn-outline-warning force-del-btn"
+                                title="Force Delete — cancel ALL bookings, refund & delete"
+                                th:attr="data-action=@{/admin/shows/__${show.id}__/force-delete}"
+                                th:data-count="${confirmedPerShow[show.id]}"
+                                th:data-name="${show.event.name + ' @ ' + show.screenName}" data-type="show">
+                                <i class="bi bi-exclamation-triangle"></i>
+                            </button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         Force Delete Modal — dark + orange theme
+    ══════════════════════════════════════════════ -->
+    <div class="modal fade" id="forceDeleteModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title text-accent">
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>Force Delete
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+
+                    <!-- No bookings variant -->
+                    <div id="fdNoBookings" class="info-box mb-3 d-none">
+                        <i class="bi bi-check-circle me-1" style="color:#28a745;"></i>
+                        No confirmed bookings exist for this <span class="fd-type-label"></span>.
+                        A normal delete will also work, but force delete will succeed too.
+                    </div>
+
+                    <!-- Has bookings variant -->
+                    <div id="fdHasBookings" class="warning-box mb-3 d-none">
+                        <p class="mb-1">
+                            <i class="bi bi-exclamation-triangle-fill me-1" style="color:#ff6a00;"></i>
+                            <strong id="fdName" style="color:#ff6a00;"></strong>
+                            has <strong id="fdBookingCount"></strong> confirmed booking(s).
+                        </p>
+                        <p class="mb-0 small" style="color:#aaaaaa;">
+                            All customers will be <strong style="color:#f0f0f0;">automatically refunded</strong>
+                            via Razorpay and <strong style="color:#f0f0f0;">notified by email</strong> before deletion.
+                        </p>
+                    </div>
+
+                    <p class="mb-2" style="color:#f0f0f0;">
+                        This is <strong style="color:#dc3545;">irreversible</strong>.
+                        Type <code
+                            style="color:#ff6a00; background:rgba(255,106,0,0.12); padding:1px 5px; border-radius:4px;">DELETE</code>
+                        to confirm:
+                    </p>
+                    <input type="text" class="form-control" id="fdConfirmInput" placeholder="Type DELETE"
+                        autocomplete="off">
+                    <div id="fdInputError" class="mt-1 small d-none" style="color:#dc3545;">
+                        You must type DELETE (uppercase) to proceed.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <!-- th:action is intentionally on the form so Thymeleaf injects the CSRF token -->
+                    <form id="fdForm" th:action="@{/admin/dashboard}" method="post" class="d-inline">
+                        <input type="hidden" name="confirmation" id="fdHiddenConfirm">
+                        <button type="button" id="fdSubmitBtn" class="btn btn-danger">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>Force Delete
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <div class="container text-center">
+            <p>&copy; 2026 TicketHub.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/logout-confirm.js}"></script>
+    <script th:inline="javascript">
+        // ── Normal delete: data-attribute driven confirm() → submit form ──
+        document.querySelectorAll('.normal-del-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var formId = btn.dataset.formid;
+                var name = btn.dataset.name || 'this item';
+                var count = parseInt(btn.dataset.count, 10) || 0;
+
+                var msg = 'Delete "' + name + '"?';
+                if (count > 0) {
+                    msg += '\n\nThis item has ' + count + ' confirmed booking(s). A normal delete will fail. Use Force Delete (\u26A0) for emergency removal.';
+                }
+
+                if (window.confirm(msg)) {
+                    document.getElementById(formId).submit();
+                }
+            });
+        });
+
+        // ── Force Delete modal ─────────────────────────────────────────────
+        var fdModal = new bootstrap.Modal(document.getElementById('forceDeleteModal'));
+
+        document.querySelectorAll('.force-del-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var count = parseInt(btn.dataset.count, 10) || 0;
+                var name = btn.dataset.name || '';
+                var type = btn.dataset.type || 'item';
+                // Resolve the dynamic action from data-action attribute
+                // (Thymeleaf evaluates the expression; the resolved URL is stored in the attribute)
+                var action = btn.getAttribute('data-action');
+
+                // Set the CSRF-injected form's action dynamically
+                document.getElementById('fdForm').setAttribute('action', action);
+
+                // Toggle content panels
+                var noPanel = document.getElementById('fdNoBookings');
+                var hasPanel = document.getElementById('fdHasBookings');
+
+                // Update type labels
+                document.querySelectorAll('.fd-type-label').forEach(function (el) {
+                    el.textContent = type;
+                });
+
+                if (count === 0) {
+                    noPanel.classList.remove('d-none');
+                    hasPanel.classList.add('d-none');
+                } else {
+                    noPanel.classList.add('d-none');
+                    hasPanel.classList.remove('d-none');
+                    document.getElementById('fdName').textContent = name;
+                    document.getElementById('fdBookingCount').textContent = count;
+                }
+
+                // Reset input
+                var input = document.getElementById('fdConfirmInput');
+                input.value = '';
+                input.classList.remove('is-invalid');
+                document.getElementById('fdInputError').classList.add('d-none');
+
+                fdModal.show();
+                // Auto-focus the input when modal opens
+                document.getElementById('forceDeleteModal').addEventListener('shown.bs.modal', function () {
+                    input.focus();
+                }, { once: true });
+            });
+        });
+
+        // Submit handler — client-side validation before posting
+        document.getElementById('fdSubmitBtn').addEventListener('click', function () {
+            var input = document.getElementById('fdConfirmInput');
+            if (input.value.trim() !== 'DELETE') {
+                input.classList.add('is-invalid');
+                document.getElementById('fdInputError').classList.remove('d-none');
+                input.focus();
+                return;
+            }
+            document.getElementById('fdHiddenConfirm').value = 'DELETE';
+            document.getElementById('fdForm').submit();
+        });
+
+        // Clear validation state when user types
+        document.getElementById('fdConfirmInput').addEventListener('input', function () {
+            this.classList.remove('is-invalid');
+            document.getElementById('fdInputError').classList.add('d-none');
+        });
+
+        // Allow pressing Enter in the input to submit
+        document.getElementById('fdConfirmInput').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') {
+                document.getElementById('fdSubmitBtn').click();
+            }
+        });
+    </script>
+</body>
+
+</html>

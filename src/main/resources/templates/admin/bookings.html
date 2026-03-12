@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>All Bookings | TicketHub Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link th:href="@{/css/style.css}" rel="stylesheet" />
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}"><i class="bi bi-ticket-perforated-fill me-1"></i> TicketHub</a>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/admin/dashboard}">
+                            <i class="bi bi-speedometer2 me-1"></i>Dashboard</a></li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-accent btn-sm">Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash -->
+    <div class="container mt-3" th:if="${successMessage}">
+        <div class="alert alert-accent alert-dismissible fade show">
+            <i class="bi bi-check-circle me-1"></i><span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+    <div class="container mt-3" th:if="${errorMessage}">
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle me-1"></i><span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h2><i class="bi bi-journal-bookmark text-accent me-2"></i>All Bookings
+                <small class="text-muted fs-6 ms-2">(<span th:text="${bookings.size()}">0</span> total)</small>
+            </h2>
+            <!-- Sort + Filter controls -->
+            <div class="d-flex gap-2 flex-wrap">
+                <select class="form-select form-select-sm" style="width:auto" onchange="filterStatus(this.value)">
+                    <option value="">All Statuses</option>
+                    <option value="CONFIRMED">Confirmed</option>
+                    <option value="CANCELLED">Cancelled</option>
+                </select>
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-accent" onclick="sortTable('event')">
+                        <i class="bi bi-film me-1"></i>Event
+                    </button>
+                    <button class="btn btn-outline-accent" onclick="sortTable('seat')">
+                        <i class="bi bi-sort-alpha-down me-1"></i>Seat
+                    </button>
+                    <button class="btn btn-outline-accent" onclick="sortTable('booked')">
+                        <i class="bi bi-calendar3 me-1"></i>Date
+                    </button>
+                    <button class="btn btn-outline-accent" onclick="sortTable('status')">
+                        <i class="bi bi-tag me-1"></i>Status
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(bookings)}" class="text-center py-5">
+            <i class="bi bi-inbox" style="font-size: 3rem; color: var(--text-muted)"></i>
+            <p class="text-muted mt-3">No bookings found.</p>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(bookings)}" class="table-responsive">
+            <table class="table table-dark align-middle" id="adminBookingsTable">
+                <thead>
+                    <tr>
+                        <th>Ref #</th>
+                        <th data-col="event">Event</th>
+                        <th>Show Date</th>
+                        <th>Screen</th>
+                        <th data-col="seat">Seat</th>
+                        <th>Price</th>
+                        <th data-col="booked">Booked At</th>
+                        <th data-col="status">Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="booking : ${bookings}"
+                        th:attr="data-event=${booking.eventName},data-seat=${booking.seatNumber},data-booked=${booking.bookedAt},data-status=${booking.status}">
+                        <td>
+                            <code class="text-accent" th:text="${booking.bookingRef}">TKT-XXXX</code>
+                        </td>
+                        <td th:text="${booking.eventName}">Event</td>
+                        <td th:text="${#temporals.format(booking.showTime, 'dd MMM yyyy, hh:mm a')}">Date</td>
+                        <td th:text="${booking.screenName}">Screen</td>
+                        <td>
+                            <span class="badge" style="background:var(--accent);color:#000;font-weight:700;"
+                                th:text="${booking.seatNumber}">A1</span>
+                        </td>
+                        <td>₹<span th:text="${booking.ticketPrice}">0</span></td>
+                        <td th:text="${#temporals.format(booking.bookedAt, 'dd MMM yy, hh:mm a')}">Date</td>
+                        <td>
+                            <span th:if="${booking.status != null and booking.status.name() == 'CONFIRMED'}"
+                                class="badge bg-success">CONFIRMED</span>
+                            <span th:if="${booking.status != null and booking.status.name() == 'CANCELLED'}"
+                                class="badge bg-secondary">CANCELLED</span>
+                        </td>
+                        <td>
+                            <div th:if="${booking.status == null or booking.status.name() == 'CONFIRMED'}">
+                                <!-- step-1: show confirm prompt -->
+                                <button type="button" class="btn btn-sm btn-outline-danger cancel-step1"
+                                    th:attr="data-target='confirm-' + ${booking.bookingId}">
+                                    <i class="bi bi-x-circle me-1"></i>Cancel
+                                </button>
+                                <!-- step-2: confirm row (hidden initially) -->
+                                <span th:id="'confirm-' + ${booking.bookingId}" class="cancel-confirm d-none">
+                                    <form th:action="@{'/admin/bookings/' + ${booking.bookingId} + '/cancel'}"
+                                        method="post" class="d-inline">
+                                        <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+                                        <button type="submit" class="btn btn-sm btn-danger">Yes, cancel</button>
+                                    </form>
+                                    <button type="button" class="btn btn-sm btn-secondary ms-1 cancel-no"
+                                        th:attr="data-target='confirm-' + ${booking.bookingId}">No</button>
+                                </span>
+                            </div>
+                            <span th:if="${booking.status != null and booking.status.name() == 'CANCELLED'}"
+                                class="text-muted small">Already cancelled</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <div class="container text-center">
+            <p>&copy; 2026 TicketHub.</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/logout-confirm.js}"></script>
+    <script>
+        let sortDir = {};
+        function sortTable(field) {
+            const tbody = document.querySelector('#adminBookingsTable tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const asc = !sortDir[field];
+            sortDir = {}; sortDir[field] = asc;
+            rows.sort((a, b) => {
+                const av = (a.getAttribute('data-' + field) || '').toLowerCase();
+                const bv = (b.getAttribute('data-' + field) || '').toLowerCase();
+                return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+            });
+            rows.forEach(r => tbody.appendChild(r));
+        }
+
+        function filterStatus(status) {
+            document.querySelectorAll('#adminBookingsTable tbody tr').forEach(r => {
+                const s = r.getAttribute('data-status') || '';
+                r.style.display = (!status || s === status) ? '' : 'none';
+            });
+        }
+
+        // Two-step inline cancel confirmation
+        document.querySelectorAll('.cancel-step1').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-target');
+                document.getElementById(targetId).classList.remove('d-none');
+                btn.classList.add('d-none');
+            });
+        });
+        document.querySelectorAll('.cancel-no').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('d-none');
+                // restore the step-1 button
+                document.querySelector('[data-target="' + targetId + '"].cancel-step1')
+                    .classList.remove('d-none');
+            });
+        });
+    </script>
+</body>
+
+</html>

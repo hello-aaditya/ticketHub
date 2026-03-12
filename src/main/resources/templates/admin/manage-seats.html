@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Manage Seats | TicketHub Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link th:href="@{/css/style.css}" rel="stylesheet" />
+    <style>
+        .seat-cell {
+            width: 40px;
+            height: 36px;
+            border-radius: 6px 6px 10px 10px;
+            font-size: .65rem;
+            font-weight: 700;
+            border: 2px solid transparent;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 2px;
+            transition: transform .1s;
+        }
+
+        .seat-cell:hover:not(:disabled) {
+            transform: scale(1.15);
+        }
+
+        .seat-cell.available {
+            background: #3a7d44;
+            border-color: #4ea85f;
+            color: #fff;
+        }
+
+        .seat-cell.available.cat-ROYAL {
+            background: #c9a227;
+            border-color: #e8c040;
+            color: #000;
+        }
+
+        .seat-cell.available.cat-ELITE {
+            background: #6a5acd;
+            border-color: #9b8ee8;
+            color: #fff;
+        }
+
+        .seat-cell.available.cat-STANDARD {
+            background: #3a7d44;
+            border-color: #4ea85f;
+            color: #fff;
+        }
+
+        .seat-cell.locked {
+            background: #884400;
+            border-color: #bb6600;
+            color: #ccc;
+            cursor: not-allowed;
+        }
+
+        .seat-cell.booked {
+            background: #444;
+            border-color: #666;
+            color: #888;
+            cursor: not-allowed;
+        }
+
+        .seat-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 4px;
+            flex-wrap: nowrap;
+        }
+
+        .row-label {
+            min-width: 24px;
+            font-weight: 700;
+            font-size: .8rem;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: .85rem;
+        }
+
+        .legend-dot {
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}"><i class="bi bi-ticket-perforated-fill me-1"></i> TicketHub</a>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/admin/dashboard}"><i
+                                class="bi bi-arrow-left me-1"></i>Back to Dashboard</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash -->
+    <div class="container mt-3" th:if="${successMessage}">
+        <div class="alert alert-accent alert-dismissible fade show"><i class="bi bi-check-circle me-1"></i>
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+    <div class="container mt-3" th:if="${errorMessage}">
+        <div class="alert alert-danger alert-dismissible fade show"><i class="bi bi-exclamation-triangle me-1"></i>
+            <span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        <h2 class="mb-2"><i class="bi bi-grid-3x3-gap-fill text-accent me-2"></i>Manage Seats</h2>
+        <p class="text-muted mb-4">
+            Show: <strong th:text="${show.screenName}">Screen</strong>
+            — <span th:text="${#temporals.format(show.showTime, 'dd MMM yyyy, hh:mm a')}">Time</span>
+            — Total: <span th:text="${show.totalSeats}">0</span> seats
+            | Available: <span class="text-success fw-semibold" th:text="${show.availableSeats}">0</span>
+        </p>
+
+        <!-- ── Seat Generation ────────────────────────────────────── -->
+        <div class="card mb-4">
+            <div class="card-header"><i class="bi bi-grid me-1"></i> Generate / Regenerate Seats</div>
+            <div class="card-body">
+
+                <!-- Grid layout form -->
+                <div class="mb-4">
+                    <h6 class="mb-1">Grid Layout <small class="text-muted">(recommended for theaters / stadiums)</small>
+                    </h6>
+                    <p class="text-muted small mb-3">
+                        Rows = A, B, C… &nbsp;|&nbsp; Columns = 1, 2, 3…<br>
+                        Example: 5 rows × 20 seats = 100 seats (A1–A20, B1–B20 … E1–E20)
+                    </p>
+                    <form th:action="@{'/admin/shows/' + ${show.id} + '/generate-seats-grid'}" method="post"
+                        id="gridForm">
+                        <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+                        <div class="row g-2 align-items-end">
+                            <div class="col-auto">
+                                <label class="form-label" for="rows">Rows (A–Z)</label>
+                                <input type="number" class="form-control" id="rows" name="rows" min="1" max="26"
+                                    placeholder="e.g. 10" style="width:110px;" required />
+                            </div>
+                            <div class="col-auto">
+                                <label class="form-label" for="cols">Seats per row</label>
+                                <input type="number" class="form-control" id="cols" name="cols" min="1" max="100"
+                                    placeholder="e.g. 15" style="width:130px;" required />
+                            </div>
+                            <div class="col-auto">
+                                <!-- Two-step: click shows confirm, then submit -->
+                                <button type="button" class="btn btn-accent" id="gridStep1">
+                                    <i class="bi bi-grid me-1"></i> Generate Grid
+                                </button>
+                                <span id="gridStep2" class="d-none ms-2">
+                                    <span class="text-warning small me-1">Existing seats will be deleted.</span>
+                                    <button type="submit" class="btn btn-sm btn-danger">Yes, regenerate</button>
+                                    <button type="button" class="btn btn-sm btn-secondary ms-1" id="gridNo">No</button>
+                                </span>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <hr class="divider" />
+
+                <!-- Quick generate form -->
+                <div>
+                    <h6 class="mb-1">Quick Generate <small class="text-muted">(uses show's total seats count)</small>
+                    </h6>
+                    <p class="text-muted small mb-2">
+                        Generates <strong th:text="${show.totalSeats}">N</strong> seats sequentially
+                        (A1, A2 … AN).
+                    </p>
+                    <form th:action="@{'/admin/shows/' + ${show.id} + '/generate-seats'}" method="post" class="d-inline"
+                        id="quickForm">
+                        <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+                        <button type="button" class="btn btn-outline-accent" id="quickStep1">
+                            <i class="bi bi-plus-circle me-1"></i> Quick Generate
+                        </button>
+                        <span id="quickStep2" class="d-none ms-2">
+                            <span class="text-warning small me-1">Existing seats will be deleted.</span>
+                            <button type="submit" class="btn btn-sm btn-danger">Yes, regenerate</button>
+                            <button type="button" class="btn btn-sm btn-secondary ms-1" id="quickNo">No</button>
+                        </span>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Current Seat Grid ─────────────────────────────────── -->
+        <div th:if="${#lists.isEmpty(seats)}" class="text-muted py-3">
+            No seats generated yet. Use one of the options above.
+        </div>
+
+        <div th:unless="${#lists.isEmpty(seats)}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0">
+                    <i class="bi bi-grid-3x3 me-1 text-accent"></i>
+                    Current Seats (<span th:text="${seats.size()}">0</span>)
+                </h5>
+                <!-- Enhancement 2: color legend for admin -->
+                <div class="d-flex flex-wrap gap-3">
+                    <span class="legend-item"><span class="legend-dot" style="background:#c9a227"></span> Royal</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#6a5acd"></span> Elite</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#3a7d44"></span> Standard
+                        (Available)</span>
+                    <span class="legend-item"><span class="legend-dot" style="background:#884400"></span> Locked
+                        (user)</span>
+                    <span class="legend-item"><span class="legend-dot"
+                            style="background:#444;border:1px solid #666"></span> Booked</span>
+                </div>
+            </div>
+
+            <!-- Seat grid display — grouped into rows by JS -->
+            <div class="overflow-auto mb-4" id="adminSeatContainer">
+                <th:block th:each="seat : ${seats}">
+                    <!-- AVAILABLE: admin can manually reserve -->
+                    <div th:if="${seat.status.name() == 'AVAILABLE'}" class="d-inline"
+                        th:attr="data-row=${seat.seatNumber.substring(0,1)}">
+                        <form th:action="@{'/admin/seats/' + ${seat.id} + '/reserve'}" method="post" class="d-inline"
+                            th:id="'reserveForm-' + ${seat.id}">
+                            <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+                            <button type="button" th:classappend="'seat-cell available cat-' + ${seat.category}"
+                                class="seat-cell" th:text="${seat.seatNumber}"
+                                th:attr="data-seat=${seat.seatNumber}, data-formid='reserveForm-' + ${seat.id}"
+                                th:title="'[' + ${seat.category} + '] Available — click to reserve'"
+                                onclick="openReserveModal(this)">A1</button>
+                        </form>
+                    </div>
+                    <button th:if="${seat.status.name() == 'LOCKED'}" class="seat-cell locked"
+                        th:text="${seat.seatNumber}" th:attr="data-row=${seat.seatNumber.substring(0,1)}" disabled
+                        title="Locked (user in progress)">A1</button>
+                    <button th:if="${seat.status.name() == 'BOOKED'}" class="seat-cell booked"
+                        th:text="${seat.seatNumber}" th:attr="data-row=${seat.seatNumber.substring(0,1)}" disabled
+                        title="Booked">A1</button>
+                </th:block>
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <div class="container text-center">
+            <p>&copy; 2026 TicketHub.</p>
+        </div>
+    </footer>
+
+    <!-- Admin Seat Reserve Confirmation Modal -->
+    <div class="modal fade" id="reserveConfirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="background:var(--bg-card); border:1px solid var(--border-color);">
+                <div class="modal-header" style="border-color:var(--border-color);">
+                    <h5 class="modal-title"><i class="bi bi-seat-fill text-accent me-2"></i>Reserve Seat</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to manually reserve seat <strong id="modalSeatLabel"
+                            class="text-accent"></strong>?</p>
+                    <p class="text-muted small">This will mark it as <strong>BOOKED</strong> under your admin account.
+                    </p>
+                </div>
+                <div class="modal-footer" style="border-color:var(--border-color);">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-accent" id="confirmReserveBtn">Yes, Reserve</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/logout-confirm.js}"></script>
+    <script>
+        // Admin seat reserve — show confirmation modal
+        let _pendingFormId = null;
+        function openReserveModal(btn) {
+            _pendingFormId = btn.getAttribute('data-formid');
+            document.getElementById('modalSeatLabel').textContent = btn.getAttribute('data-seat');
+            new bootstrap.Modal(document.getElementById('reserveConfirmModal')).show();
+        }
+        document.getElementById('confirmReserveBtn').addEventListener('click', () => {
+            if (_pendingFormId) document.getElementById(_pendingFormId).submit();
+        });
+        // ── Two-step confirmation for Generate Grid ─────────────
+        document.getElementById('gridStep1').addEventListener('click', () => {
+            const rows = document.getElementById('rows').value;
+            const cols = document.getElementById('cols').value;
+            if (!rows || !cols) {
+                alert('Please enter both Rows and Seats per row values first.');
+                return;
+            }
+            document.getElementById('gridStep1').classList.add('d-none');
+            document.getElementById('gridStep2').classList.remove('d-none');
+        });
+        document.getElementById('gridNo').addEventListener('click', () => {
+            document.getElementById('gridStep1').classList.remove('d-none');
+            document.getElementById('gridStep2').classList.add('d-none');
+        });
+
+        // ── Two-step confirmation for Quick Generate ─────────────
+        document.getElementById('quickStep1').addEventListener('click', () => {
+            document.getElementById('quickStep1').classList.add('d-none');
+            document.getElementById('quickStep2').classList.remove('d-none');
+        });
+        document.getElementById('quickNo').addEventListener('click', () => {
+            document.getElementById('quickStep1').classList.remove('d-none');
+            document.getElementById('quickStep2').classList.add('d-none');
+        });
+
+        // ── Group seat cells into rows ─────────────────────────
+        (function groupSeatRows() {
+            const container = document.getElementById('adminSeatContainer');
+            if (!container) return;
+            // Collect all cells (buttons and form wrappers)
+            const cells = Array.from(container.children);
+            if (cells.length === 0) return;
+
+            const rows = {}, order = [];
+            cells.forEach(el => {
+                // get data-row from the element itself or its child button
+                const row = el.getAttribute('data-row')
+                    || (el.querySelector('[data-row]') && el.querySelector('[data-row]').getAttribute('data-row'))
+                    || (el.querySelector('button') && el.querySelector('button').textContent.trim().substring(0, 1))
+                    || '?';
+                if (!rows[row]) { rows[row] = []; order.push(row); }
+                rows[row].push(el);
+            });
+
+            // Natural numeric sort within each row
+            order.forEach(rowKey => {
+                rows[rowKey].sort((a, b) => {
+                    const numA = parseInt((a.querySelector('button') || a).textContent.substring(1)) || 0;
+                    const numB = parseInt((b.querySelector('button') || b).textContent.substring(1)) || 0;
+                    return numA - numB;
+                });
+            });
+
+            container.innerHTML = '';
+            order.forEach(rowKey => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'seat-row';
+                const label = document.createElement('span');
+                label.className = 'row-label';
+                label.textContent = rowKey;
+                rowDiv.appendChild(label);
+                rows[rowKey].forEach(el => rowDiv.appendChild(el));
+                container.appendChild(rowDiv);
+            });
+        })();
+    </script>
+</body>
+
+</html>

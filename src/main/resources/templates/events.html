@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Events | TicketHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link th:href="@{/css/style.css}" rel="stylesheet" />
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}"><i class="bi bi-ticket-perforated-fill me-1"></i> TicketHub</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link active" th:href="@{/events}">
+                            <i class="bi bi-calendar-event me-1"></i>Events</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/booking/history}">
+                            <i class="bi bi-clock-history me-1"></i>My Bookings</a></li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" th:href="@{/admin/dashboard}">
+                            <i class="bi bi-speedometer2 me-1"></i>Admin</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <span class="nav-link text-accent">
+                            <i class="bi bi-person-circle me-1"></i>
+                            <span sec:authentication="name">User</span>
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-accent btn-sm ms-2">Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash -->
+    <div class="container mt-3" th:if="${successMessage}">
+        <div class="alert alert-accent alert-dismissible fade show">
+            <i class="bi bi-check-circle me-1"></i>
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+            <h2><i class="bi bi-calendar-event text-accent me-2"></i>All Events</h2>
+            <span class="text-muted small" id="countLabel"></span>
+        </div>
+
+        <!-- 🔍 Search & Filter bar -->
+        <div class="row g-2 mb-4" id="filterBar">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text" style="background:var(--bg-input);border-color:var(--border-color);">
+                        <i class="bi bi-search text-muted"></i>
+                    </span>
+                    <input type="text" id="searchInput" class="form-control" placeholder="Search events, venues…"
+                        style="background:var(--bg-input);border-color:var(--border-color);color:var(--text-primary);"
+                        oninput="filterEvents()" />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <select id="categoryFilter" class="form-select"
+                    style="background:var(--bg-input);border-color:var(--border-color);color:var(--text-primary);"
+                    onchange="filterEvents()">
+                    <option value="">All Categories</option>
+                    <option value="CRICKET">Cricket</option>
+                    <option value="FOOTBALL">Football</option>
+                    <option value="KABADDI">Kabaddi</option>
+                    <option value="STAND-UP COMEDY">Stand-up Comedy</option>
+                    <option value="CONCERTS">Concerts</option>
+                    <option value="MUSIC SHOWS">Music Shows</option>
+                    <option value="THEATRE / DRAMA">Theatre / Drama</option>
+                    <option value="TECH EVENTS">Tech Events</option>
+                    <option value="WORKSHOPS">Workshops</option>
+                    <option value="FESTIVALS">Festivals</option>
+                    <option value="OTHER">Other</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="date" id="dateFilter" class="form-control"
+                    style="background:var(--bg-input);border-color:var(--border-color);color:var(--text-primary);"
+                    onchange="filterEvents()" title="Filter by event date" />
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-outline-accent w-100" onclick="clearFilters()">
+                    <i class="bi bi-x-circle me-1"></i>Clear
+                </button>
+            </div>
+        </div>
+
+        <!-- Empty state -->
+        <div th:if="${#lists.isEmpty(events)}" class="text-center py-5">
+            <i class="bi bi-emoji-frown" style="font-size: 3rem; color: var(--text-muted)"></i>
+            <p class="text-muted mt-3">No events available right now.</p>
+        </div>
+
+        <!-- Event cards -->
+        <div class="row g-4" th:unless="${#lists.isEmpty(events)}" id="eventsGrid">
+            <div class="col-md-4 event-card-wrap" th:each="event : ${events}"
+                th:attr="data-name=${event.name}, data-venue=${event.venue}, data-category=${event.category}, data-date=${event.eventDate}">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <span class="event-category" th:text="${event.category}">Music</span>
+                        <h5 class="card-title mt-2" th:text="${event.name}">Event Name</h5>
+                        <p class="card-text text-muted small" th:if="${event.description}"
+                            th:text="${#strings.abbreviate(event.description, 120)}">Description</p>
+                        <p class="mb-1"><i class="bi bi-geo-alt me-1 text-accent"></i>
+                            <span th:text="${event.venue}">Venue</span>
+                        </p>
+                        <p class="text-muted small"><i class="bi bi-calendar3 me-1"></i>
+                            <span th:text="${#temporals.format(event.eventDate, 'dd MMM yyyy')}">Date</span>
+                        </p>
+                    </div>
+                    <div class="card-footer bg-transparent border-0 pb-3 px-3">
+                        <a th:href="@{'/events/' + ${event.id} + '/shows'}" class="btn btn-accent btn-sm w-100">
+                            View Shows <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- No results message -->
+        <div id="noResults" class="text-center py-5" style="display:none;">
+            <i class="bi bi-search" style="font-size: 3rem; color: var(--text-muted)"></i>
+            <p class="text-muted mt-3">No events match your search.</p>
+            <button class="btn btn-outline-accent btn-sm" onclick="clearFilters()">Clear Filters</button>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <div class="container text-center">
+            <p>&copy; 2026 TicketHub.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/logout-confirm.js}"></script>
+    <script th:src="@{/js/events.js}"></script>
+</body>
+
+</html>

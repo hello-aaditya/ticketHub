@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Create Show | TicketHub Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link th:href="@{/css/style.css}" rel="stylesheet" />
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}"><i class="bi bi-ticket-perforated-fill me-1"></i> TicketHub</a>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/admin/dashboard}"><i
+                                class="bi bi-arrow-left me-1"></i>Back to Dashboard</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-6">
+                <div class="auth-card">
+                    <h2><i class="bi bi-clock-history me-2"></i>Create Show</h2>
+
+                    <!-- Date validation error -->
+                    <div th:if="${errorMessage}" class="alert alert-danger mb-3" role="alert">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        <span th:text="${errorMessage}"></span>
+                    </div>
+
+                    <form th:action="@{/admin/shows/new}" th:object="${showForm}" method="post" novalidate>
+                        <div class="mb-3">
+                            <label class="form-label" for="eventId">Event</label>
+                            <select class="form-select" id="eventId" th:field="*{eventId}"
+                                th:classappend="${#fields.hasErrors('eventId')} ? 'is-invalid' : ''">
+                                <option value="">-- Select Event --</option>
+                                <option th:each="event : ${events}" th:value="${event.id}" th:text="${event.name}">Event
+                                </option>
+                            </select>
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('eventId')}"
+                                th:errors="*{eventId}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="showTime">Show Time</label>
+                            <input type="datetime-local" class="form-control" id="showTime" th:field="*{showTime}"
+                                th:classappend="${#fields.hasErrors('showTime')} ? 'is-invalid' : ''" />
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('showTime')}"
+                                th:errors="*{showTime}"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="screenName">Screen / Stage Name</label>
+                            <input type="text" class="form-control" id="screenName" th:field="*{screenName}"
+                                th:classappend="${#fields.hasErrors('screenName')} ? 'is-invalid' : ''"
+                                placeholder="Main Hall" />
+                            <div class="invalid-feedback" th:if="${#fields.hasErrors('screenName')}"
+                                th:errors="*{screenName}"></div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="totalSeats">Total Seats</label>
+                                <input type="number" class="form-control" id="totalSeats" th:field="*{totalSeats}"
+                                    min="1" th:classappend="${#fields.hasErrors('totalSeats')} ? 'is-invalid' : ''" />
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('totalSeats')}"
+                                    th:errors="*{totalSeats}"></div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" for="ticketPrice">Ticket Price (₹)</label>
+                                <input type="number" step="0.01" class="form-control" id="ticketPrice"
+                                    th:field="*{ticketPrice}" min="0"
+                                    th:classappend="${#fields.hasErrors('ticketPrice')} ? 'is-invalid' : ''" />
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('ticketPrice')}"
+                                    th:errors="*{ticketPrice}"></div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-accent w-100">Create Show</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <div class="container text-center">
+            <p>&copy; 2026 TicketHub.</p>
+        </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/logout-confirm.js}"></script>
+</body>
+
+</html>

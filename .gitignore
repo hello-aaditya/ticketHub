@@ -1,0 +1,139 @@
+# ═══════════════════════════════════════════════════════════════
+#  TicketHub — .gitignore
+#  Stack: Spring Boot 3.2 · Maven · MariaDB · Razorpay · Java 17
+#  IDEs:  VS Code · Spring Tool Suite (Eclipse)
+# ═══════════════════════════════════════════════════════════════
+
+
+# ────────────────────────────────────────────────────────────────
+#  SECRETS — Never commit these
+# ────────────────────────────────────────────────────────────────
+.env
+.env.*
+.env.local
+.env.prod
+!.env.example
+
+
+# ────────────────────────────────────────────────────────────────
+#  MAVEN BUILD OUTPUT
+# ────────────────────────────────────────────────────────────────
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+
+# ────────────────────────────────────────────────────────────────
+#  SPRING BOOT / JAVA ARTIFACTS
+# ────────────────────────────────────────────────────────────────
+*.jar
+*.war
+*.ear
+*.nar
+*.class
+spring-shell.log
+
+
+# ────────────────────────────────────────────────────────────────
+#  ECLIPSE / SPRING TOOL SUITE (STS)
+# ────────────────────────────────────────────────────────────────
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+.metadata/
+.loadpath
+.recommenders
+bin/
+tmp/
+build/
+local.properties
+*.launch
+*.tmp
+*.bak
+*.swp
+*~.nib
+RemoteSystemsTempFiles/
+Servers/
+
+
+# ────────────────────────────────────────────────────────────────
+#  INTELLIJ IDEA (in case team members use it)
+# ────────────────────────────────────────────────────────────────
+.idea/
+*.iws
+*.iml
+*.ipr
+
+
+# ────────────────────────────────────────────────────────────────
+#  NETBEANS
+# ────────────────────────────────────────────────────────────────
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+
+# ────────────────────────────────────────────────────────────────
+#  VS CODE
+# ────────────────────────────────────────────────────────────────
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+
+# ────────────────────────────────────────────────────────────────
+#  OPERATING SYSTEM
+# ────────────────────────────────────────────────────────────────
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+
+
+# ────────────────────────────────────────────────────────────────
+#  DATABASE
+# ────────────────────────────────────────────────────────────────
+*.sql.backup
+dump.sql
+db-export.sql
+
+
+# ────────────────────────────────────────────────────────────────
+#  DOCKER (local override files only — Dockerfile itself is kept)
+# ────────────────────────────────────────────────────────────────
+docker-compose.override.yml
+
+
+# ────────────────────────────────────────────────────────────────
+#  LOGS & TEMP
+# ────────────────────────────────────────────────────────────────
+logs/
+*.log
+*.log.*
+nohup.out
+hs_err_pid*
+replay_pid*

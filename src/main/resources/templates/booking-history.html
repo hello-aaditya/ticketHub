@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My Bookings | TicketHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link th:href="@{/css/style.css}" rel="stylesheet" />
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}"><i class="bi bi-ticket-perforated-fill me-1"></i> TicketHub</a>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/events}">Events</a></li>
+                    <li class="nav-item"><a class="nav-link active" th:href="@{/booking/history}">My Bookings</a></li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-accent btn-sm">Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash -->
+    <div class="container mt-3" th:if="${successMessage}">
+        <div class="alert alert-accent alert-dismissible fade show">
+            <i class="bi bi-check-circle me-1"></i>
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+    <div class="container mt-3" th:if="${errorMessage}">
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle me-1"></i>
+            <span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <h2><i class="bi bi-clock-history text-accent me-2"></i>My Bookings</h2>
+            <!-- Sort controls -->
+            <div class="btn-group btn-group-sm" role="group" id="sortControls">
+                <button class="btn btn-outline-accent" onclick="sortTable('showTime')">
+                    <i class="bi bi-calendar3 me-1"></i>By Date
+                </button>
+                <button class="btn btn-outline-accent" onclick="sortTable('seatNumber')">
+                    <i class="bi bi-sort-alpha-down me-1"></i>By Seat
+                </button>
+                <button class="btn btn-outline-accent" onclick="sortTable('eventName')">
+                    <i class="bi bi-film me-1"></i>By Event
+                </button>
+                <button class="btn btn-outline-accent" onclick="sortTable('status')">
+                    <i class="bi bi-tag me-1"></i>By Status
+                </button>
+            </div>
+        </div>
+
+        <div th:if="${#lists.isEmpty(bookings)}" class="text-center py-5">
+            <i class="bi bi-ticket" style="font-size: 3rem; color: var(--text-muted)"></i>
+            <p class="text-muted mt-3">You haven't booked any tickets yet.</p>
+            <a th:href="@{/events}" class="btn btn-accent mt-2">Browse Events</a>
+        </div>
+
+        <div th:unless="${#lists.isEmpty(bookings)}" class="table-responsive">
+            <table class="table table-dark align-middle" id="bookingsTable">
+                <thead>
+                    <tr>
+                        <th>Ref</th>
+                        <th data-col="eventName">Event</th>
+                        <th>Venue</th>
+                        <th data-col="showTime">Show Time</th>
+                        <th>Screen</th>
+                        <th data-col="seatNumber">Seat</th>
+                        <th>Price</th>
+                        <th>Booked At</th>
+                        <th data-col="status">Status</th>
+                        <th>Countdown</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="b : ${bookings}"
+                        th:attr="data-showtime=${b.showTime}, data-seat=${b.seatNumber}, data-event=${b.eventName}, data-status=${b.status}">
+                        <td>
+                            <span class="badge badge-accent" th:text="${b.bookingRef}">TKT-XXX</span>
+                        </td>
+                        <td th:text="${b.eventName}">Event</td>
+                        <td th:text="${b.venue}">Venue</td>
+                        <td th:text="${#temporals.format(b.showTime, 'dd MMM yyyy, hh:mm a')}">Time</td>
+                        <td th:text="${b.screenName}">Screen</td>
+                        <td class="text-accent fw-bold" th:text="${b.seatNumber}">A1</td>
+                        <td>₹<span th:text="${b.ticketPrice}">0</span></td>
+                        <td th:text="${#temporals.format(b.bookedAt, 'dd MMM, hh:mm a')}">Time</td>
+                        <td>
+                            <span th:if="${b.status.name() == 'CONFIRMED'}" class="badge bg-success">CONFIRMED</span>
+                            <span th:if="${b.status.name() == 'CANCELLED'}" class="badge bg-secondary">CANCELLED</span>
+                        </td>
+                        <td>
+                            <span th:if="${b.status.name() == 'CONFIRMED'}"
+                                class="countdown-timer text-accent small fw-semibold"
+                                th:attr="data-showtime=${b.showTime}">--</span>
+                            <span th:if="${b.status.name() == 'CANCELLED'}" class="text-muted small">—</span>
+                        </td>
+                        <td>
+                            <!-- Cancel only if still >72h away -->
+                            <div th:if="${b.cancellable}">
+                                <button type="button" class="btn btn-sm btn-outline-danger cancel-step1"
+                                    th:attr="data-target='uc-' + ${b.bookingId}">
+                                    <i class="bi bi-x-circle me-1"></i> Cancel
+                                </button>
+                                <span th:id="'uc-' + ${b.bookingId}" class="cancel-confirm d-none">
+                                    <form th:action="@{'/booking/' + ${b.bookingId} + '/cancel'}" method="post"
+                                        class="d-inline">
+                                        <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+                                        <button type="submit" class="btn btn-sm btn-danger">Yes, cancel</button>
+                                    </form>
+                                    <button type="button" class="btn btn-sm btn-secondary ms-1 cancel-no"
+                                        th:attr="data-target='uc-' + ${b.bookingId}">No</button>
+                                </span>
+                            </div>
+                            <span th:if="${!b.cancellable and b.status.name() == 'CONFIRMED'}" class="text-muted small"
+                                title="Cancellation not available within 72h of show">
+                                <i class="bi bi-lock me-1"></i>Non-refundable
+                            </span>
+                            <span th:if="${b.status.name() == 'CANCELLED'}" class="text-muted small">—</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="text-muted small mt-2">
+            <i class="bi bi-info-circle me-1"></i>
+            Cancellation is allowed up to <strong>72 hours</strong> before show time.
+        </p>
+    </div>
+
+    <footer class="app-footer">
+        <div class="container text-center">
+            <p>&copy; 2026 TicketHub.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/logout-confirm.js}"></script>
+    <script>
+        // ── Countdown timers ──────────────────────────────────────────────
+        function updateCountdowns() {
+            document.querySelectorAll('.countdown-timer').forEach(el => {
+                const showtime = new Date(el.getAttribute('data-showtime').replace('T', ' '));
+                const diff = showtime - new Date();
+                if (diff <= 0) {
+                    el.textContent = 'Show started';
+                    el.classList.add('text-muted');
+                    el.classList.remove('text-accent');
+                    return;
+                }
+                const d = Math.floor(diff / 86400000);
+                const h = Math.floor((diff % 86400000) / 3600000);
+                const m = Math.floor((diff % 3600000) / 60000);
+                el.textContent = d > 0 ? `${d}d ${h}h ${m}m` : `${h}h ${m}m`;
+            });
+        }
+        updateCountdowns();
+        setInterval(updateCountdowns, 60000);
+
+        // ── Table sort ────────────────────────────────────────────────────
+        let sortDir = {};
+        function sortTable(field) {
+            const tbody = document.querySelector('#bookingsTable tbody');
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            const asc = !sortDir[field];
+            sortDir = {};
+            sortDir[field] = asc;
+
+            rows.sort((a, b) => {
+                let av = a.getAttribute('data-' + (field === 'seatNumber' ? 'seat' : field === 'eventName' ? 'event' : field === 'showTime' ? 'showtime' : field));
+                let bv = b.getAttribute('data-' + (field === 'seatNumber' ? 'seat' : field === 'eventName' ? 'event' : field === 'showTime' ? 'showtime' : field));
+                if (!av) av = ''; if (!bv) bv = '';
+                return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+            });
+            rows.forEach(r => tbody.appendChild(r));
+        }
+
+        // Two-step inline cancel confirmation
+        document.querySelectorAll('.cancel-step1').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-target');
+                document.getElementById(targetId).classList.remove('d-none');
+                btn.classList.add('d-none');
+            });
+        });
+        document.querySelectorAll('.cancel-no').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-target');
+                document.getElementById(targetId).classList.add('d-none');
+                document.querySelector('[data-target="' + targetId + '"].cancel-step1')
+                    .classList.remove('d-none');
+            });
+        });
+    </script>
+</body>
+
+</html>

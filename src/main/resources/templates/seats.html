@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Select Seats | TicketHub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link th:href="@{/css/style.css}" rel="stylesheet" />
+
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}"><i class="bi bi-ticket-perforated-fill me-1"></i> TicketHub</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/events}"><i
+                                class="bi bi-calendar-event me-1"></i>Events</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/booking/history}"><i
+                                class="bi bi-clock-history me-1"></i>My Bookings</a></li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-accent btn-sm">Logout</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Max-seats toast notification -->
+    <div id="maxSeatsToast" class="alert alert-danger alert-dismissible shadow d-none" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span id="maxSeatsMsg" class="text-white"></span>
+        <button type="button" class="btn-close btn-close-white"
+            onclick="this.parentElement.classList.add('d-none')"></button>
+    </div>
+
+    <!-- Flash messages -->
+    <div class="container mt-3" th:if="${successMessage}">
+        <div class="alert alert-accent alert-dismissible fade show">
+            <i class="bi bi-check-circle me-1"></i><span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+    <div class="container mt-3" th:if="${errorMessage}">
+        <div class="alert alert-danger alert-dismissible fade show">
+            <i class="bi bi-exclamation-triangle me-1"></i><span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+
+    <div class="container py-4">
+
+        <!-- Breadcrumb -->
+        <nav aria-label="breadcrumb" class="mb-3">
+            <ol class="breadcrumb" style="background:transparent">
+                <li class="breadcrumb-item"><a th:href="@{/events}">Events</a></li>
+                <li class="breadcrumb-item">
+                    <a th:href="@{'/events/' + ${show.event.id} + '/shows'}" th:text="${show.event.name}">Event</a>
+                </li>
+                <li class="breadcrumb-item active text-muted">Seats</li>
+            </ol>
+        </nav>
+
+        <div class="text-center mb-3">
+            <h3 th:text="${show.event.name}">Event</h3>
+            <p class="text-muted mb-0"
+                th:text="${show.screenName} + ' — ' + ${#temporals.format(show.showTime, 'dd MMM yyyy, hh:mm a')}">
+                Screen</p>
+            <p class="price-tag mt-1">Base ₹<span th:text="${show.ticketPrice}">0</span> per seat</p>
+        </div>
+
+        <!-- Category tier labels -->
+        <div class="cat-bar">
+            <span class="cat-chip royal">ROYAL &mdash; Premium Front</span>
+            <span class="cat-chip elite">ELITE &mdash; Mid Section</span>
+            <span class="cat-chip standard">STANDARD &mdash; Back Rows</span>
+        </div>
+
+        <!-- Screen bar is inserted by JS inside seatContainer so it auto-matches width -->
+
+        <!--
+            Single hidden lock form (JS sets action per seat click for server-side lock).
+            Client-side "unlock" (deselect) is handled purely in JS without a server round-trip.
+        -->
+        <form id="lockForm" method="post" style="display:none;">
+            <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+        </form>
+
+        <!-- Unlock form for locked-by-me seats -->
+        <form id="unlockForm" method="post" style="display:none;">
+            <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+        </form>
+
+        <!-- Seat matrix grouped by row -->
+        <div class="seat-matrix mb-2" id="seatGrid">
+            <th:block th:if="${#lists.isEmpty(seats)}">
+                <p class="text-center text-muted py-4">
+                    <i class="bi bi-layout-three-columns me-2"></i>
+                    No seats generated yet. Ask the admin to generate seats for this show.
+                </p>
+            </th:block>
+
+            <div id="seatContainer">
+                <th:block th:each="seat : ${seats}">
+                    <!-- AVAILABLE: clickable, can be locked -->
+                    <button th:if="${seat.status.name() == 'AVAILABLE'}" type="button"
+                        th:classappend="'seat-btn available cat-' + ${seat.category}" th:text="${seat.seatNumber}"
+                        th:attr="data-lock-url=@{'/shows/' + ${show.id} + '/seats/' + ${seat.id} + '/lock'},
+                                  data-row=${seat.seatNumber.substring(0,1)},
+                                  data-cat=${seat.category},
+                                  data-seat-id=${seat.id}"
+                        th:title="'Seat ' + ${seat.seatNumber} + ' (' + ${seat.category} + ') — click to select'"
+                        onclick="toggleSeat(this)">A1</button>
+
+                    <!-- LOCKED by current user: orange, click to unlock -->
+                    <button th:if="${seat.status.name() == 'LOCKED' and seat.lockedByCurrentUser}" type="button"
+                        class="seat-btn locked-by-me" th:text="${seat.seatNumber}" th:attr="data-row=${seat.seatNumber.substring(0,1)},
+                                  data-unlock-url=@{'/shows/' + ${show.id} + '/seats/' + ${seat.id} + '/unlock'},
+                                  data-seat-id=${seat.id}" title="Your locked seat — click to deselect"
+                        onclick="unlockSeat(this)">A1</button>
+
+                    <!-- LOCKED by someone else -->
+                    <button th:if="${seat.status.name() == 'LOCKED' and !seat.lockedByCurrentUser}" type="button"
+                        class="seat-btn locked" th:text="${seat.seatNumber}"
+                        th:attr="data-row=${seat.seatNumber.substring(0,1)}" disabled
+                        title="Locked by another user">A1</button>
+
+                    <!-- BOOKED -->
+                    <button th:if="${seat.status.name() == 'BOOKED'}" type="button" class="seat-btn booked"
+                        th:text="${seat.seatNumber}" th:attr="data-row=${seat.seatNumber.substring(0,1)}" disabled
+                        title="Already booked">A1</button>
+
+                </th:block>
+            </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="d-flex flex-wrap gap-3 justify-content-center mb-4 mt-3">
+            <span><span class="legend-box" style="background:#c9a227"></span> Royal</span>
+            <span><span class="legend-box" style="background:#6a5acd"></span> Elite</span>
+            <span><span class="legend-box" style="background:var(--seat-available)"></span> Standard (Available)</span>
+            <span><span class="legend-box" style="background:var(--accent)"></span> Locked by you</span>
+            <span><span class="legend-box" style="background:#884400"></span> Locked by others</span>
+            <span><span class="legend-box" style="background:var(--seat-booked)"></span> Booked</span>
+        </div>
+
+        <!-- Confirm panel — shows locked seats + payment / admin bypass -->
+        <div id="confirmPanel" th:if="${hasLockedSeats}" class="text-center mt-2">
+            <div class="card" style="max-width:500px;margin:0 auto;">
+                <div class="card-body">
+                    <h5 class="mb-3"><i class="bi bi-cart-check me-2 text-accent"></i>Your Locked Seats</h5>
+
+                    <!-- Seat badges -->
+                    <th:block th:each="ls : ${lockedSeats}">
+                        <span class="badge me-1 mb-2"
+                            style="background:var(--accent);color:#000;font-size:1rem;padding:.4rem .8rem;"
+                            th:text="${ls.seatNumber}">A1</span>
+                    </th:block>
+
+                    <p class="text-muted small mt-2 mb-1">
+                        <span id="lockedCount" th:text="${lockedSeats.size()}">1</span> seat(s)
+                        × ₹<span th:text="${show.ticketPrice}">0</span>
+                        = <strong class="text-accent">₹<span id="lockedTotal"
+                                th:text="${lockedSeats.size() * show.ticketPrice}">0</span></strong>
+                    </p>
+                    <p class="text-muted small mb-3">⏰ Locks expire in 15 minutes — confirm now!</p>
+
+                    <!-- Hidden form for fallback / admin direct confirm -->
+                    <form th:action="@{/booking/confirm}" method="post" id="confirmForm" style="display:none;">
+                        <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+                        <th:block th:each="ls : ${lockedSeats}">
+                            <input type="hidden" name="seatId" th:value="${ls.id}" />
+                        </th:block>
+                    </form>
+
+                    <!-- Pay / Confirm button -->
+                    <button type="button" id="payBtn" class="btn btn-accent w-100" onclick="initiatePayment()">
+                        <span th:if="${isAdmin}"><i class="bi bi-check-circle me-1"></i> Confirm Booking (No
+                            Payment)</span>
+                        <span th:unless="${isAdmin}"><i class="bi bi-credit-card me-1"></i> Proceed to Pay</span>
+                    </button>
+
+                    <!-- Razorpay processing spinner (hidden by default) -->
+                    <div id="paySpinner" class="mt-3" style="display:none;">
+                        <div class="spinner-border text-warning" role="status"></div>
+                        <p class="text-muted small mt-2">Processing payment…</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <a th:href="@{'/events/' + ${show.event.id} + '/shows'}" class="btn btn-outline-accent btn-sm">
+                <i class="bi bi-arrow-left me-1"></i> Back to Shows
+            </a>
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <div class="container text-center">
+            <p>&copy; 2026 TicketHub.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script th:inline="javascript">
+        window.seatConfig = {
+            ticketPrice: [[${ show.ticketPrice }]],
+            existingBookings: [[${ existingBookings }]],
+            showId: [[${ show.id }]],
+            isAdmin: [[${ isAdmin }]],
+            razorpayKeyId: [[${ razorpayKeyId }]],
+            csrfToken: [[${ _csrf.token }]]
+        };
+    </script>
+    <script th:src="@{/js/seats.js}"></script>
+    <script th:src="@{/js/payment.js}"></script>
+    <script th:src="@{/js/logout-confirm.js}"></script>
+</body>
+
+</html>

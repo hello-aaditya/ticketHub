@@ -1,0 +1,121 @@
+# ═══════════════════════════════════════════════════════════════
+#  TicketHub — .dockerignore
+#  Excludes everything not needed inside the Docker build context
+#  to keep the image lean and avoid leaking secrets.
+# ═══════════════════════════════════════════════════════════════
+
+
+# ────────────────────────────────────────────────────────────────
+#  SECRETS — must never enter the build context
+# ────────────────────────────────────────────────────────────────
+.env
+.env.*
+.env.local
+.env.prod
+!.env.example
+
+
+# ────────────────────────────────────────────────────────────────
+#  MAVEN BUILD CACHE
+#  Docker runs `mvn package` inside the container itself,
+#  so the local target/ folder is unnecessary and can be 100MB+.
+# ────────────────────────────────────────────────────────────────
+target/
+
+
+# ────────────────────────────────────────────────────────────────
+#  IDE FILES — not needed at runtime
+# ────────────────────────────────────────────────────────────────
+
+# Eclipse / STS
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+.metadata/
+.loadpath
+.recommenders
+bin/
+tmp/
+build/
+local.properties
+*.launch
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# NetBeans
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# VS Code
+.vscode/
+*.code-workspace
+
+
+# ────────────────────────────────────────────────────────────────
+#  GIT
+# ────────────────────────────────────────────────────────────────
+.git/
+.gitignore
+.gitattributes
+
+
+# ────────────────────────────────────────────────────────────────
+#  DOCUMENTATION & ASSETS
+#  Not needed at runtime inside the container.
+# ────────────────────────────────────────────────────────────────
+docs/
+assets/
+README.md
+README*.md
+*.md
+
+
+# ────────────────────────────────────────────────────────────────
+#  DOCKER COMPOSE FILES
+#  The Dockerfile itself is needed; compose files are host-only.
+# ────────────────────────────────────────────────────────────────
+docker-compose.yml
+docker-compose.override.yml
+
+
+# ────────────────────────────────────────────────────────────────
+#  DATABASE DUMPS
+# ────────────────────────────────────────────────────────────────
+*.sql.backup
+dump.sql
+db-export.sql
+
+
+# ────────────────────────────────────────────────────────────────
+#  OPERATING SYSTEM
+# ────────────────────────────────────────────────────────────────
+.DS_Store
+.AppleDouble
+._*
+Thumbs.db
+Desktop.ini
+*~
+
+
+# ────────────────────────────────────────────────────────────────
+#  LOGS & TEMP
+# ────────────────────────────────────────────────────────────────
+logs/
+*.log
+*.log.*
+nohup.out
+spring-shell.log
+hs_err_pid*
+*.tmp
+*.bak

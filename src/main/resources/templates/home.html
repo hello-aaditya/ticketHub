@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Book tickets for the best events — concerts, theatre, sports and more." />
+    <title>TicketHub — Event Ticket Booking</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link th:href="@{/css/style.css}" rel="stylesheet" />
+    <link th:href="@{/css/home.css}" rel="stylesheet" />
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top"
+        style="background: rgba(17, 17, 17, 0.9) !important; backdrop-filter: blur(10px);">
+        <div class="container">
+            <a class="navbar-brand" th:href="@{/}">
+                <i class="bi bi-ticket-perforated-fill me-1"></i> TicketHub
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/events}"><i class="bi bi-calendar-event me-1"></i>Events</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/booking/history}"><i class="bi bi-clock-history me-1"></i>My
+                            Bookings</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                        <a class="nav-link" th:href="@{/admin/dashboard}"><i
+                                class="bi bi-speedometer2 me-1"></i>Admin</a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <span class="nav-link me-2 text-white">Hi, <span sec:authentication="name"></span></span>
+                    </li>
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <form th:action="@{/logout}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-outline-accent btn-sm mt-1">Logout</button>
+                        </form>
+                    </li>
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <a class="nav-link" th:href="@{/login}">Log In</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    <div class="container" style="margin-top: 5rem;" th:if="${successMessage}">
+        <div class="alert alert-accent alert-dismissible fade show">
+            <i class="bi bi-check-circle me-1"></i> <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+
+    <!-- Hero -->
+    <section class="hero-banner text-center">
+        <div class="container">
+            <h1 class="display-3">Your Gateway to the <br><span class="accent-text">Best Experiences.</span></h1>
+            <p>From electrifying concerts and intense sports matches to side-splitting comedy, secure your perfect seats
+                instantly with TicketHub.</p>
+
+            <div sec:authorize="!isAuthenticated()">
+                <a th:href="@{/login}" class="btn btn-accent btn-lg me-sm-3 mb-3 px-5 py-3 shadow-lg"
+                    style="border-radius: 50px;">
+                    <i class="bi bi-box-arrow-in-right me-2"></i> Log In to Continue
+                </a>
+                <a th:href="@{/signup}" class="btn btn-outline-accent btn-lg mb-3 px-5 py-3 text-white"
+                    style="border-radius: 50px;">
+                    <i class="bi bi-person-plus me-2"></i> Create an Account
+                </a>
+            </div>
+
+            <div sec:authorize="isAuthenticated()">
+                <a th:href="@{/events}" class="btn btn-accent btn-lg px-5 py-3 shadow-lg" style="border-radius: 50px;">
+                    <i class="bi bi-search me-2"></i> Browse Upcoming Events
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="container py-5 mt-4 mb-5">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-shield-lock feature-icon"></i>
+                    <h4 class="mb-3">Secure Seat Locks</h4>
+                    <p class="text-muted mb-0">No more losing your selected seats. Our pessimistic locking ensures your
+                        seats are held exclusively for you during checkout.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-file-earmark-pdf feature-icon"></i>
+                    <h4 class="mb-3">Instant PDF Tickets</h4>
+                    <p class="text-muted mb-0">As soon as your booking is confirmed, a beautifully formatted PDF ticket
+                        is sent directly to your email inbox.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-lightning-charge feature-icon"></i>
+                    <h4 class="mb-3">Fast & Reliable</h4>
+                    <p class="text-muted mb-0">Powered by Spring Boot and MariaDB, TicketHub delivers a blazing fast and
+                        scalable booking experience.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="container text-center">
+            <div class="mb-3">
+                <i class="bi bi-ticket-perforated-fill text-accent" style="font-size: 2rem;"></i>
+            </div>
+            <p>&copy; 2026 TicketHub. Designed with care.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/logout-confirm.js}"></script>
+</body>
+
+</html>

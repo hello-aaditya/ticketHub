@@ -1,0 +1,617 @@
+/* ============================
+   Ticket Booking - Dark Theme
+   Black + Orange Accents
+   ============================ */
+
+:root {
+    --bg-dark: #0d0d0d;
+    --bg-card: #1a1a1a;
+    --bg-input: #252525;
+    --accent: #ff6a00;
+    --accent-hover: #ff8c33;
+    --accent-dim: rgba(255, 106, 0, 0.15);
+    --text-primary: #f0f0f0;
+    --text-muted: #aaaaaa;
+    --border-color: #2a2a2a;
+    --danger: #dc3545;
+    --success: #28a745;
+    --seat-available: #2d7d46;
+    --seat-locked: #ff6a00;
+    --seat-booked: #555;
+}
+
+/* ---- Global Bootstrap dark-theme overrides ---- */
+body,
+p,
+span,
+small,
+label,
+.card-text,
+.card-title,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--text-primary);
+}
+
+/* Bootstrap's text-muted in a dark theme is #6c757d — nearly invisible on dark cards */
+.text-muted,
+.text-muted *,
+.small,
+small {
+    color: var(--text-muted) !important;
+}
+
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Sticky footer: body takes full viewport height, footer pushed to bottom */
+body {
+    background-color: var(--bg-dark);
+    color: var(--text-primary);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Main content expands to fill space between nav and footer */
+body>nav+*,
+body>.container,
+body>div.container {
+    flex: 1 0 auto;
+}
+
+
+/* ---------- Navbar ---------- */
+.navbar {
+    background-color: #111 !important;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.navbar-brand {
+    color: var(--accent) !important;
+    font-weight: 700;
+    font-size: 1.4rem;
+    letter-spacing: 1px;
+}
+
+.nav-link {
+    color: var(--text-muted) !important;
+    transition: color 0.2s ease;
+}
+
+.nav-link:hover,
+.nav-link.active {
+    color: var(--accent) !important;
+}
+
+/* ---------- Cards ---------- */
+.card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(255, 106, 0, 0.08);
+}
+
+.card-header {
+    background-color: rgba(255, 106, 0, 0.08);
+    border-bottom: 1px solid var(--border-color);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+/* ---------- Buttons ---------- */
+.btn-accent {
+    background-color: var(--accent);
+    color: #000;
+    border: none;
+    font-weight: 600;
+    padding: 0.5rem 1.5rem;
+    border-radius: 6px;
+    transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+.btn-accent:hover {
+    background-color: var(--accent-hover);
+    color: #000;
+    transform: translateY(-1px);
+}
+
+.btn-outline-accent {
+    background-color: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    font-weight: 600;
+    padding: 0.5rem 1.5rem;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.btn-outline-accent:hover {
+    background-color: var(--accent);
+    color: #000;
+}
+
+/* ---------- Forms ---------- */
+.form-control,
+.form-select {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: 6px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: var(--bg-input);
+    border-color: var(--accent);
+    color: var(--text-primary);
+    box-shadow: 0 0 0 0.15rem rgba(255, 106, 0, 0.25);
+}
+
+.form-label {
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+/* ---------- Tables ---------- */
+.table {
+    color: var(--text-primary);
+}
+
+.table thead th {
+    background-color: rgba(255, 106, 0, 0.08);
+    color: var(--accent);
+    border-bottom: 1px solid var(--border-color);
+    font-weight: 600;
+}
+
+.table td {
+    border-bottom: 1px solid var(--border-color);
+    vertical-align: middle;
+}
+
+.table-dark {
+    --bs-table-bg: var(--bg-card);
+    --bs-table-border-color: var(--border-color);
+}
+
+/* Force Bootstrap to respect our dark theme */
+.table-borderless td,
+.table-borderless th,
+.table td,
+.table th {
+    color: var(--text-primary) !important;
+    background-color: transparent !important;
+}
+
+/* Booking confirmation card — ensure ALL text is clearly visible */
+.booking-success .table-borderless td,
+.booking-success .table-borderless th,
+.card .table td,
+.card .table th {
+    color: #f0f0f0 !important;
+    font-size: .95rem;
+}
+
+.card-body,
+.card-text,
+.card-title {
+    color: var(--text-primary);
+}
+
+.alert-danger {
+    background-color: rgba(220, 53, 69, 0.15);
+    border-color: var(--danger);
+    color: #ff6b6b;
+}
+
+.breadcrumb {
+    background: transparent;
+}
+
+.breadcrumb-item.active {
+    color: var(--text-muted);
+}
+
+.breadcrumb-item+.breadcrumb-item::before {
+    color: var(--text-muted);
+}
+
+/* Fix select options on dark background */
+option {
+    background-color: var(--bg-input);
+    color: var(--text-primary);
+}
+
+/* ---------- Seat Grid ---------- */
+.seat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 8px;
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.seat-btn {
+    width: 48px;
+    height: 48px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.seat-btn.available {
+    background-color: var(--seat-available);
+    color: #fff;
+}
+
+.seat-btn.available:hover {
+    transform: scale(1.12);
+    box-shadow: 0 0 12px rgba(45, 125, 70, 0.5);
+}
+
+.seat-btn.locked {
+    background-color: var(--seat-locked);
+    color: #000;
+    cursor: not-allowed;
+}
+
+.seat-btn.locked-by-me {
+    background-color: var(--accent);
+    color: #000;
+    box-shadow: 0 0 10px rgba(255, 106, 0, 0.4);
+    animation: pulse-glow 1.5s infinite;
+}
+
+.seat-btn.booked {
+    background-color: var(--seat-booked);
+    color: #888;
+    cursor: not-allowed;
+}
+
+@keyframes pulse-glow {
+
+    0%,
+    100% {
+        box-shadow: 0 0 8px rgba(255, 106, 0, 0.3);
+    }
+
+    50% {
+        box-shadow: 0 0 18px rgba(255, 106, 0, 0.6);
+    }
+}
+
+/* ---------- Seat Legend ---------- */
+.seat-legend {
+    display: flex;
+    gap: 1.5rem;
+    justify-content: center;
+    margin-top: 1.5rem;
+}
+
+.seat-legend span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.legend-box {
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+}
+
+/* ---------- Alerts ---------- */
+.alert-accent {
+    background-color: var(--accent-dim);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    border-radius: 8px;
+}
+
+/* ---------- Badge ---------- */
+.badge-accent {
+    background-color: var(--accent);
+    color: #000;
+    font-weight: 600;
+}
+
+/* ---------- Hero ---------- */
+.hero-section {
+    padding: 5rem 0 3rem;
+    text-align: center;
+}
+
+.hero-section h1 {
+    font-size: 2.8rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.hero-section .accent {
+    color: var(--accent);
+}
+
+.hero-section p {
+    color: var(--text-muted);
+    font-size: 1.15rem;
+    max-width: 600px;
+    margin: 1rem auto 0;
+}
+
+/* ---------- Footer ---------- */
+.app-footer {
+    background-color: #111;
+    border-top: 1px solid var(--border-color);
+    padding: 1.5rem 0;
+    margin-top: 4rem;
+}
+
+.app-footer p {
+    color: var(--text-muted);
+    margin: 0;
+    font-size: 0.85rem;
+}
+
+/* ---------- Auth Pages ---------- */
+.auth-wrapper {
+    max-width: 440px;
+    margin: 4rem auto;
+}
+
+.auth-card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 2.5rem;
+}
+
+.auth-card h2 {
+    color: var(--accent);
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+/* ---------- Booking Confirmation ---------- */
+.booking-success {
+    text-align: center;
+    padding: 3rem 0;
+}
+
+.booking-ref {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+    letter-spacing: 2px;
+}
+
+/* ---------- Screen indicator ---------- */
+.screen-indicator {
+    text-align: center;
+    padding: 0.6rem;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(180deg, rgba(255, 106, 0, 0.3), transparent);
+    border-radius: 4px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+}
+
+/* ---------- Misc ---------- */
+.text-accent {
+    color: var(--accent) !important;
+}
+
+.bg-card {
+    background-color: var(--bg-card);
+}
+
+.divider {
+    border-top: 1px solid var(--border-color);
+    margin: 1.5rem 0;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--accent-hover);
+}
+
+.event-category {
+    display: inline-block;
+    background-color: var(--accent-dim);
+    color: var(--accent);
+    border-radius: 20px;
+    padding: 0.2rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.price-tag {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+/* ── Legend colored boxes ─────────────────────────────────── */
+.legend-box {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    vertical-align: middle;
+    margin-right: 4px;
+    border: 1px solid rgba(255, 255, 255, .2);
+}
+
+/* ── Seat Matrix ──────────────────────────────────────────── */
+.seat-matrix {
+    overflow-x: auto;
+    padding-bottom: 1rem;
+}
+
+#seatContainer {
+    width: fit-content;
+    margin: 0 auto;
+}
+
+.seat-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    flex-wrap: nowrap;
+}
+
+.row-label {
+    min-width: 28px;
+    text-align: center;
+    font-weight: 700;
+    font-size: .85rem;
+    color: var(--text-muted);
+    flex-shrink: 0;
+}
+
+.seat-btn {
+    width: 38px;
+    height: 34px;
+    border-radius: 6px 6px 10px 10px;
+    font-size: .65rem;
+    font-weight: 600;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform .1s, opacity .15s;
+    flex-shrink: 0;
+}
+
+.seat-btn:hover:not(:disabled) {
+    transform: scale(1.15);
+}
+
+.seat-btn.available.cat-ROYAL {
+    background: #c9a227;
+    border-color: #e8c040;
+    color: #000;
+}
+
+.seat-btn.available.cat-ELITE {
+    background: #6a5acd;
+    border-color: #9b8ee8;
+    color: #fff;
+}
+
+.seat-btn.available.cat-STANDARD {
+    background: var(--seat-available);
+    border-color: #3fa35a;
+    color: #fff;
+}
+
+.seat-btn.selected {
+    background: var(--accent);
+    border-color: var(--accent-hover);
+    color: #000;
+    box-shadow: 0 0 0 3px rgba(255, 140, 0, .45);
+    cursor: pointer;
+}
+
+.seat-btn.locked-by-me {
+    background: var(--accent);
+    border-color: var(--accent-hover);
+    color: #000;
+    cursor: pointer;
+}
+
+.seat-btn.locked {
+    background: #884400;
+    border-color: #bb6600;
+    color: #ccc;
+    cursor: not-allowed;
+}
+
+.seat-btn.booked {
+    background: var(--seat-booked);
+    border-color: #666;
+    color: #888;
+    cursor: not-allowed;
+}
+
+.cat-bar {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 1.2rem;
+}
+
+.cat-chip {
+    border-radius: 20px;
+    padding: .3rem .9rem;
+    font-size: .8rem;
+    font-weight: 600;
+}
+
+.cat-chip.royal {
+    background: #c9a227;
+    color: #000;
+}
+
+.cat-chip.elite {
+    background: #6a5acd;
+    color: #fff;
+}
+
+.cat-chip.standard {
+    background: var(--seat-available);
+    color: #fff;
+}
+
+.screen-bar-inside {
+    background: linear-gradient(90deg, #3a2200, #7a4800, #3a2200);
+    color: #e8c040;
+    letter-spacing: .25rem;
+    font-weight: 700;
+    font-size: .8rem;
+    text-align: center;
+    padding: .45rem 1rem;
+    border-radius: 6px 6px 0 0;
+    margin-bottom: 4px;
+}
+
+#maxSeatsToast {
+    position: fixed;
+    top: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 9999;
+    min-width: 320px;
+}
